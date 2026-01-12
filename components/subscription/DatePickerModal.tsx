@@ -1,13 +1,13 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-    Modal as RNModal,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Platform,
+  Modal as RNModal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Colors } from '../../constants/Colors';
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -24,6 +24,13 @@ export function DatePickerModal({
 }: DatePickerModalProps) {
   const [tempDate, setTempDate] = useState(selectedDate);
 
+  // Update tempDate when modal opens with new selectedDate
+  useEffect(() => {
+    if (visible) {
+      setTempDate(selectedDate);
+    }
+  }, [visible, selectedDate]);
+
   const handleDone = () => {
     onDateChange(tempDate);
     onClose();
@@ -35,6 +42,16 @@ export function DatePickerModal({
     }
   };
 
+  // Format the date display at the top
+  const formatDateDisplay = (date: Date): string => {
+    const options: Intl.DateTimeFormatOptions = {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    };
+    return date.toLocaleDateString('en-US', options);
+  };
+
   return (
     <RNModal
       visible={visible}
@@ -44,6 +61,7 @@ export function DatePickerModal({
     >
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
+          {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Text style={styles.closeText}>Cancel</Text>
@@ -53,18 +71,25 @@ export function DatePickerModal({
               <Text style={styles.doneText}>Done</Text>
             </TouchableOpacity>
           </View>
+
+          {/* Date Display */}
+          <View style={styles.dateDisplay}>
+            <Text style={styles.dateText}>{formatDateDisplay(tempDate)}</Text>
+          </View>
+
+          {/* Date Picker */}
           <View style={styles.content}>
-            <View style={styles.pickerContainer}>
-              <DateTimePicker
-                value={tempDate}
-                mode="date"
-                display="spinner"
-                onChange={handleDateChange}
-                textColor={Colors.text.primary}
-                style={styles.picker}
-                locale="en-US"
-              />
-            </View>
+            <DateTimePicker
+              value={tempDate}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              onChange={handleDateChange}
+              textColor={Platform.OS === 'ios' ? '#000000' : undefined}
+              style={styles.picker}
+              locale="en-US"
+              maximumDate={new Date(2030, 11, 31)}
+              minimumDate={new Date(2020, 0, 1)}
+            />
           </View>
         </View>
       </View>
@@ -79,10 +104,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: Colors.background.primary,
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: '80%',
+    paddingBottom: Platform.OS === 'ios' ? 34 : 20,
   },
   header: {
     flexDirection: 'row',
@@ -91,39 +116,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: '#E5E5E5',
   },
   closeButton: {
-    minWidth: 60,
+    minWidth: 70,
   },
   closeText: {
     fontSize: 17,
-    color: Colors.text.secondary,
+    color: '#8E8E93',
   },
   title: {
     fontSize: 17,
     fontWeight: '600',
+    color: '#000000',
     flex: 1,
     textAlign: 'center',
   },
   doneButton: {
-    minWidth: 60,
+    minWidth: 70,
     alignItems: 'flex-end',
   },
   doneText: {
     fontSize: 17,
     fontWeight: '600',
-    color: Colors.primary,
+    color: '#007AFF',
+  },
+  dateDisplay: {
+    paddingVertical: 20,
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
+  },
+  dateText: {
+    fontSize: 20,
+    fontWeight: '500',
+    color: '#000000',
   },
   content: {
-    paddingBottom: 34,
-  },
-  pickerContainer: {
-    paddingVertical: 16,
+    paddingVertical: 10,
     alignItems: 'center',
   },
   picker: {
     width: '100%',
-    height: 200,
+    height: 216,
   },
 });
