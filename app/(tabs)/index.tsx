@@ -1,98 +1,163 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { AmountModal } from '../../components/subscription/AmountModal';
+import { AppPickerModal } from '../../components/subscription/AppPickerModal';
+import { CategoryModal } from '../../components/subscription/CategoryModal';
+import { DatePickerModal } from '../../components/subscription/DatePickerModal';
+import { FrequencyModal } from '../../components/subscription/FrequencyModal';
+import { RemindMeModal } from '../../components/subscription/RemindMeModal';
+import { SubscriptionForm } from '../../components/subscription/SubscriptionForm';
+import { SubscriptionHeader } from '../../components/subscription/SubscriptionHeader';
+import { SubscriptionPreview } from '../../components/subscription/SubscriptionPreview';
+import { APPS, CATEGORIES, FREQUENCIES, REMIND_ME_OPTIONS } from '../../constants/Data';
+import { App } from '../../types/subscription';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function EditSubscriptionModal() {
+  // State
+  const [selectedApp, setSelectedApp] = useState<App | null>(null);
+  const [amount, setAmount] = useState<string>('0');
+  const [category, setCategory] = useState<string>('loan');
+  const [frequency, setFrequency] = useState<string>('Weekly');
+  const [startDate, setStartDate] = useState<Date>(new Date());
+  const [remindMe, setRemindMe] = useState<string>('2 days before');
+  const [isActive, setIsActive] = useState<boolean>(false);
 
-export default function HomeScreen() {
+  // Modal visibility
+  const [showAppPicker, setShowAppPicker] = useState(false);
+  const [showAmountModal, setShowAmountModal] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [showFrequencyModal, setShowFrequencyModal] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showRemindMeModal, setShowRemindMeModal] = useState(false);
+
+  // Handlers
+  const handleSave = () => {
+    console.log('Saving subscription:', {
+      app: selectedApp,
+      amount,
+      category,
+      frequency,
+      startDate,
+      remindMe,
+      isActive,
+    });
+    Alert.alert('Success', 'Subscription saved successfully!');
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      'Delete Subscription',
+      'Are you sure you want to delete this subscription?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Delete', 
+          style: 'destructive',
+          onPress: () => console.log('Deleted')
+        },
+      ]
+    );
+  };
+
+  const getCategoryLabel = (categoryId: string): string => {
+    const cat = CATEGORIES.find(c => c.id === categoryId);
+    return cat?.label || categoryId;
+  };
+
+  const formatDate = (date: Date): string => {
+    const options: Intl.DateTimeFormatOptions = { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    };
+    return date.toLocaleDateString('en-US', options);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+      
+      <SubscriptionHeader onSave={handleSave} />
+      
+      <SubscriptionPreview app={selectedApp} amount={amount} />
+      
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <SubscriptionForm
+          selectedApp={selectedApp}
+          amount={amount}
+          category={category}
+          startDate={formatDate(startDate)}
+          frequency={frequency}
+          remindMe={remindMe}
+          isActive={isActive}
+          onAppPress={() => setShowAppPicker(true)}
+          onAmountPress={() => setShowAmountModal(true)}
+          onCategoryPress={() => setShowCategoryModal(true)}
+          onStartDatePress={() => setShowDatePicker(true)}
+          onFrequencyPress={() => setShowFrequencyModal(true)}
+          onRemindMePress={() => setShowRemindMeModal(true)}
+          onActiveChange={setIsActive}
+          onDelete={handleDelete}
+          getCategoryLabel={getCategoryLabel}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+      </ScrollView>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <AppPickerModal
+        visible={showAppPicker}
+        onClose={() => setShowAppPicker(false)}
+        apps={APPS}
+        selectedApp={selectedApp}
+        onSelectApp={setSelectedApp}
+      />
+
+      <AmountModal
+        visible={showAmountModal}
+        onClose={() => setShowAmountModal(false)}
+        amount={amount}
+        onAmountChange={setAmount}
+      />
+
+      <CategoryModal
+        visible={showCategoryModal}
+        onClose={() => setShowCategoryModal(false)}
+        categories={CATEGORIES}
+        selectedCategory={category}
+        onSelectCategory={setCategory}
+      />
+
+      <FrequencyModal
+        visible={showFrequencyModal}
+        onClose={() => setShowFrequencyModal(false)}
+        frequencies={FREQUENCIES}
+        selectedFrequency={frequency}
+        onSelectFrequency={setFrequency}
+      />
+
+      <DatePickerModal
+        visible={showDatePicker}
+        onClose={() => setShowDatePicker(false)}
+        selectedDate={startDate}
+        onDateChange={setStartDate}
+        
+      />
+
+      <RemindMeModal
+        visible={showRemindMeModal}
+        onClose={() => setShowRemindMeModal(false)}
+        options={REMIND_ME_OPTIONS}
+        selectedReminder={remindMe}
+        onSelectReminder={setRemindMe}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: '#F2F2F7',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  scrollView: {
+    flex: 1,
   },
 });
