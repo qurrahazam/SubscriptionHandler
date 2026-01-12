@@ -4,72 +4,51 @@ export const APPS: App[] = [
   { 
     id: 'netflix', 
     name: 'Netflix', 
-    iconFamily: 'MaterialCommunityIcons',
+    iconFamily: 'Custom',
     iconName: 'netflix',
     color: '#E50914' 
   },
   { 
     id: 'spotify', 
     name: 'Spotify', 
-    iconFamily: 'FontAwesome5',
+    iconFamily: 'Custom',
     iconName: 'spotify',
     color: '#1DB954' 
   },
   { 
     id: 'nyt', 
     name: 'New York Times', 
-    iconFamily: 'Ionicons',
-    iconName: 'newspaper-outline',
+    iconFamily: 'Custom',
+    iconName: 'times',
     color: '#000000' 
   },
   { 
-    id: 'wsj', 
+    id: 'wst', 
     name: 'Wall Street Journal', 
-    iconFamily: 'Ionicons',
-    iconName: 'newspaper',
+    iconFamily: 'Custom',
+    iconName: 'wst',
     color: '#0274B6' 
   },
   { 
     id: 'hulu', 
     name: 'Hulu', 
-    iconFamily: 'MaterialCommunityIcons',
-    iconName: 'television-play',
+    iconFamily: 'Custom',
+    iconName: 'hulu',
     color: '#1CE783' 
   },
   { 
     id: 'apple', 
     name: 'Apple', 
-    iconFamily: 'FontAwesome5',
+    iconFamily: 'Custom',
     iconName: 'apple',
     color: '#000000' 
   },
   { 
     id: 'amazon', 
     name: 'Amazon', 
-    iconFamily: 'FontAwesome5',
+    iconFamily: 'Custom',
     iconName: 'amazon',
     color: '#FF9900' 
-  },
-  { 
-    id: 'youtube', 
-    name: 'YouTube', 
-    iconFamily: 'FontAwesome5',
-    iconName: 'youtube',
-    color: '#FF0000' 
-  },
-  { 
-    id: 'disney', 
-    name: 'Disney+', 
-    iconFamily: 'MaterialCommunityIcons',
-    iconName: 'disney',
-    color: '#113CCF' 
-  },
-  { 
-    id: 'hbo', 
-    name: 'HBO Max', 
-    iconFamily: 'MaterialCommunityIcons',
-    iconName: 'television-classic',
-    color: '#5B0BC1' 
   },
 ];
 
