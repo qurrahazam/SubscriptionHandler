@@ -53,7 +53,7 @@ export function AppPickerModal({
               <AppIcon
                 iconFamily={app.iconFamily}
                 iconName={app.iconName}
-                size={20}
+                size={30}
                 color="white"
                 backgroundColor={app.color}
               />
