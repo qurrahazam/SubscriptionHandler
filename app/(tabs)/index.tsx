@@ -12,15 +12,27 @@ import { SubscriptionPreview } from '../../components/subscription/SubscriptionP
 import { APPS, CATEGORIES, FREQUENCIES, REMIND_ME_OPTIONS } from '../../constants/Data';
 import { App } from '../../types/subscription';
 
+
+// Default initial state
+const INITIAL_STATE = {
+  selectedApp: null,
+  amount: '0.00',
+  category: 'loan',
+  frequency: 'Weekly',
+  startDate: new Date(),
+  remindMe: '2 days before',
+  isActive: false,
+};
+
 export default function EditSubscriptionModal() {
   // State
-  const [selectedApp, setSelectedApp] = useState<App | null>(null);
-  const [amount, setAmount] = useState<string>('0');
-  const [category, setCategory] = useState<string>('loan');
-  const [frequency, setFrequency] = useState<string>('Weekly');
-  const [startDate, setStartDate] = useState<Date>(new Date());
-  const [remindMe, setRemindMe] = useState<string>('2 days before');
-  const [isActive, setIsActive] = useState<boolean>(false);
+  const [selectedApp, setSelectedApp] = useState<App | null>(INITIAL_STATE.selectedApp);
+  const [amount, setAmount] = useState<string>(INITIAL_STATE.amount);
+  const [category, setCategory] = useState<string>(INITIAL_STATE.category);
+  const [frequency, setFrequency] = useState<string>(INITIAL_STATE.frequency);
+  const [startDate, setStartDate] = useState<Date>(INITIAL_STATE.startDate);
+  const [remindMe, setRemindMe] = useState<string>(INITIAL_STATE.remindMe);
+  const [isActive, setIsActive] = useState<boolean>(INITIAL_STATE.isActive);
 
   // Modal visibility
   const [showAppPicker, setShowAppPicker] = useState(false);
@@ -29,6 +41,17 @@ export default function EditSubscriptionModal() {
   const [showFrequencyModal, setShowFrequencyModal] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showRemindMeModal, setShowRemindMeModal] = useState(false);
+
+  // Reset to default state
+  const resetToDefault = () => {
+    setSelectedApp(INITIAL_STATE.selectedApp);
+    setAmount(INITIAL_STATE.amount);
+    setCategory(INITIAL_STATE.category);
+    setFrequency(INITIAL_STATE.frequency);
+    setStartDate(INITIAL_STATE.startDate);
+    setRemindMe(INITIAL_STATE.remindMe);
+    setIsActive(INITIAL_STATE.isActive);
+  };
 
   // Handlers
   const handleSave = () => {
@@ -53,7 +76,10 @@ export default function EditSubscriptionModal() {
         { 
           text: 'Delete', 
           style: 'destructive',
-          onPress: () => console.log('Deleted')
+          onPress: () => {
+            resetToDefault();
+            Alert.alert('Deleted', 'Subscription has been deleted and reset to default.');
+          }
         },
       ]
     );
@@ -64,14 +90,14 @@ export default function EditSubscriptionModal() {
     return cat?.label || categoryId;
   };
 
-  const formatDate = (date: Date): string => {
-    const options: Intl.DateTimeFormatOptions = { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+    const formatDate = (date: Date): string => {
+      const options: Intl.DateTimeFormatOptions = { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      };
+      return date.toLocaleDateString('en-US', options);
     };
-    return date.toLocaleDateString('en-US', options);
-  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -102,6 +128,7 @@ export default function EditSubscriptionModal() {
         />
       </ScrollView>
 
+      {/* Modals */}
       <AppPickerModal
         visible={showAppPicker}
         onClose={() => setShowAppPicker(false)}
@@ -138,7 +165,6 @@ export default function EditSubscriptionModal() {
         onClose={() => setShowDatePicker(false)}
         selectedDate={startDate}
         onDateChange={setStartDate}
-        
       />
 
       <RemindMeModal
