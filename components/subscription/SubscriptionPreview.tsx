@@ -18,7 +18,7 @@ export function SubscriptionPreview({ app, amount }: SubscriptionPreviewProps) {
             <AppIcon
               iconFamily={app.iconFamily}
               iconName={app.iconName}
-              size={28}
+              size={32}
               color="white"
               backgroundColor={app.color}
             />
