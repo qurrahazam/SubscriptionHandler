@@ -12,7 +12,6 @@ import { SubscriptionPreview } from '../../components/subscription/SubscriptionP
 import { APPS, CATEGORIES, FREQUENCIES, REMIND_ME_OPTIONS } from '../../constants/Data';
 import { App } from '../../types/subscription';
 
-
 // Default initial state
 const INITIAL_STATE = {
   selectedApp: null,
@@ -42,6 +41,9 @@ export default function EditSubscriptionModal() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showRemindMeModal, setShowRemindMeModal] = useState(false);
 
+  // Derived state: can save only if app selected and amount > 0
+  const canSave = selectedApp !== null && !!amount && parseFloat(amount) > 0;
+
   // Reset to default state
   const resetToDefault = () => {
     setSelectedApp(INITIAL_STATE.selectedApp);
@@ -55,6 +57,11 @@ export default function EditSubscriptionModal() {
 
   // Handlers
   const handleSave = () => {
+    if (!canSave) {
+      Alert.alert('Required Fields', 'Please select an app and enter a valid amount.');
+      return;
+    }
+
     console.log('Saving subscription:', {
       app: selectedApp,
       amount,
@@ -90,23 +97,26 @@ export default function EditSubscriptionModal() {
     return cat?.label || categoryId;
   };
 
-    const formatDate = (date: Date): string => {
-      const options: Intl.DateTimeFormatOptions = { 
-        year: 'numeric', 
-        month: 'short', 
-        day: 'numeric' 
-      };
-      return date.toLocaleDateString('en-US', options);
+  const formatDate = (date: Date): string => {
+    const options: Intl.DateTimeFormatOptions = { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
     };
+    return date.toLocaleDateString('en-US', options);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
-      
-      <SubscriptionHeader onSave={handleSave} />
-      
+
+      {/* Header with conditional Save */}
+      <SubscriptionHeader onSave={handleSave} canSave={canSave} />
+
+      {/* Preview */}
       <SubscriptionPreview app={selectedApp} amount={amount} />
-      
+
+      {/* Form */}
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <SubscriptionForm
           selectedApp={selectedApp}
