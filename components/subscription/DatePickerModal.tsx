@@ -24,7 +24,6 @@ export function DatePickerModal({
 }: DatePickerModalProps) {
   const [tempDate, setTempDate] = useState(selectedDate);
 
-  // Update tempDate when modal opens with new selectedDate
   useEffect(() => {
     if (visible) {
       setTempDate(selectedDate);
@@ -42,7 +41,6 @@ export function DatePickerModal({
     }
   };
 
-  // Format the date display at the top
   const formatDateDisplay = (date: Date): string => {
     const options: Intl.DateTimeFormatOptions = {
       month: 'long',
@@ -51,6 +49,10 @@ export function DatePickerModal({
     };
     return date.toLocaleDateString('en-US', options);
   };
+
+  // Disable all dates before today
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // reset time for comparison
 
   return (
     <RNModal
@@ -79,24 +81,41 @@ export function DatePickerModal({
 
           {/* Date Picker */}
           <View style={styles.content}>
-            <DateTimePicker
-              value={tempDate}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={handleDateChange}
-              textColor={Platform.OS === 'ios' ? '#000000' : undefined}
-              style={styles.picker}
-              locale="en-US"
-              maximumDate={new Date(2030, 11, 31)}
-              minimumDate={new Date(2020, 0, 1)}
-            />
+            {Platform.OS === 'ios' ? (
+              <DateTimePicker
+                value={tempDate}
+                mode="date"
+                display="spinner"
+                onChange={handleDateChange}
+                textColor="#000000"
+                style={styles.picker}
+                locale="en-US"
+                minimumDate={today} // disable past dates
+              />
+            ) : (
+              visible && ( // Android inline fix
+                <DateTimePicker
+                  value={tempDate}
+                  mode="date"
+                  display="calendar" // better for Android
+                  onChange={(event, date) => {
+                    if (event.type === 'set' && date) {
+                      setTempDate(date);
+                      handleDone();
+                    } else {
+                      onClose(); // cancel pressed
+                    }
+                  }}
+                  minimumDate={today} // disable past dates
+                />
+              )
+            )}
           </View>
         </View>
       </View>
     </RNModal>
   );
 }
-
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
