@@ -16,16 +16,46 @@ export function AmountModal({
   amount,
   onAmountChange,
 }: AmountModalProps) {
+
+  const MAX_AMOUNT = 1_000_000_000; // 1 billion
+
   const handleNumberPress = (num: number | string) => {
-    if (amount === '0') {
-      onAmountChange(num.toString());
+    let newAmount = amount;
+
+    if (amount === '0.00' || amount === '0') {
+      newAmount = num.toString();
     } else {
-      onAmountChange(amount + num);
+      newAmount += num.toString();
     }
+
+    // Convert to number to check limit
+    const numericValue = parseFloat(newAmount);
+    if (numericValue > MAX_AMOUNT) {
+      newAmount = MAX_AMOUNT.toString(); // cap to max
+    }
+
+    // Keep max 2 decimal places
+    if (newAmount.includes('.')) {
+      const [intPart, decPart] = newAmount.split('.');
+      newAmount = intPart + '.' + decPart.slice(0, 2);
+    }
+
+    onAmountChange(newAmount);
   };
 
   const handleBackspace = () => {
-    onAmountChange(amount.length > 1 ? amount.slice(0, -1) : '0');
+    if (amount.length <= 1 || amount === '0.00') {
+      onAmountChange('0.00');
+      return;
+    }
+
+    let newAmount = amount.slice(0, -1);
+
+    if (newAmount === '' || newAmount === '0') {
+      newAmount = '0.00';
+    }
+
+    onAmountChange(newAmount);
   };
 
   const handleDecimal = () => {
@@ -40,9 +70,9 @@ export function AmountModal({
         <Text style={styles.dollarSign}>$</Text>
         <Text style={styles.amountText}>{amount}</Text>
       </View>
-      
+
       <View style={styles.numpad}>
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
+        {[1,2,3,4,5,6,7,8,9].map(num => (
           <TouchableOpacity
             key={num}
             style={styles.numpadButton}
@@ -51,15 +81,18 @@ export function AmountModal({
             <Text style={styles.numpadButtonText}>{num}</Text>
           </TouchableOpacity>
         ))}
+
         <TouchableOpacity style={styles.numpadButton} onPress={handleDecimal}>
           <Text style={styles.numpadButtonText}>.</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={styles.numpadButton}
           onPress={() => handleNumberPress(0)}
         >
           <Text style={styles.numpadButtonText}>0</Text>
         </TouchableOpacity>
+
         <TouchableOpacity style={styles.numpadButton} onPress={handleBackspace}>
           <Text style={styles.numpadButtonText}>⌫</Text>
         </TouchableOpacity>
@@ -67,6 +100,7 @@ export function AmountModal({
     </Modal>
   );
 }
+
 
 const styles = StyleSheet.create({
   amountDisplay: {
